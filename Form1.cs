@@ -75,14 +75,34 @@ public partial class Form1 : Form
             {
                 Debug.WriteLine($"Forward {e.KeyValue} -> {e.KeyCode}");
 
-                int result = NativeMethods.SendMessage(control.Handle, NativeMethods.WM_KEYDOWN, e.KeyValue, 0)
-                             + NativeMethods.SendMessage(control.Handle, NativeMethods.WM_CHAR, e.KeyValue, 0)
-                             + NativeMethods.SendMessage(control.Handle, NativeMethods.WM_KEYUP, e.KeyValue, 0);
+                // Determine scan code using current keyboard layout
+                try
+                {
+                    IntPtr hkl = Recom.Core.Utils.NativeMethods.GetKeyboardLayout(0);
+                    uint scanCode = Recom.Core.Utils.NativeMethods.MapVirtualKeyEx((uint)e.KeyValue, Recom.Core.Utils.NativeMethods.MAPVK_VK_TO_VSC, hkl);
+
+                    // lParam format for key messages: repeat count (low 16), scan code (bits 16-23), extended (bit 24), context (bit 29), previous key state (bit 30), transition state (bit 31)
+                    int lParamKeyDown = (1 & 0xffff) | ((int)(scanCode & 0xff) << 16);
+                    int lParamKeyUp = lParamKeyDown | (1 << 30) | (1 << 31);
+
+                    // For WM_CHAR we need the character value as wParam. Try to translate virtual key to char using MapVirtualKeyEx with MAPVK_VK_TO_CHAR.
+                    uint charCode = Recom.Core.Utils.NativeMethods.MapVirtualKeyEx((uint)e.KeyValue, Recom.Core.Utils.NativeMethods.MAPVK_VK_TO_CHAR, hkl);
+                    int wParamChar = (int)(charCode != 0 ? charCode : (uint)e.KeyValue);
+
+                    int result = 0;
+                    result += Recom.Core.Utils.NativeMethods.SendMessage(control.Handle, Recom.Core.Utils.NativeMethods.WM_KEYDOWN, e.KeyValue, lParamKeyDown);
+                    result += Recom.Core.Utils.NativeMethods.SendMessage(control.Handle, Recom.Core.Utils.NativeMethods.WM_CHAR, wParamChar, (int)((1 & 0xffff) | ((scanCode & 0xff) << 16)));
+                    result += Recom.Core.Utils.NativeMethods.SendMessage(control.Handle, Recom.Core.Utils.NativeMethods.WM_KEYUP, e.KeyValue, lParamKeyUp);
 
                     Debug.WriteLine($"Forward returned {result}");
 
                     e.Handled = result == 0;
                 }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Error forwarding key: {ex}");
+                }
+            }
         }
     }
 

@@ -1421,6 +1421,18 @@ namespace Recom.Core.Utils
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool GetKeyboardState(byte [] lpKeyState);
 
+        // MapVirtualKeyEx und GetKeyboardLayout werden benötigt, um aus einem virtuellen Key das passende Zeichen / Scancode zu ermitteln
+        public const uint MAPVK_VK_TO_VSC = 0;
+        public const uint MAPVK_VSC_TO_VK = 1;
+        public const uint MAPVK_VK_TO_CHAR = 2;
+        public const uint MAPVK_VSC_TO_VK_EX = 3;
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        public static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetKeyboardLayout(uint idThread);
+
         //assorted constants needed
         public const int GWL_STYLE = -16;
         public const uint WS_CHILD =  0x40000000; //child window
@@ -1434,7 +1446,7 @@ namespace Recom.Core.Utils
         public const uint WS_MAXIMIZEBOX = 65536;
         public const int WM_SYSCOMMAND = 0x0112;
         public const int SC_CLOSE = 0xF060;
-
+        
         public const int WM_PASTE = 0x0302;
         public const int WM_NCPAINT = 0x85;
         public const int WM_ERASEBKGND = 0x0014;
@@ -1465,7 +1477,7 @@ namespace Recom.Core.Utils
         public const int WM_SYSKEYUP = 0x0105;   // https://docs.microsoft.com/en-us/windows/win32/inputdev/wm-syskeyup
         public const int WM_MOUSEWHEEL = 0x020A;
         public const int WM_NULL = 0x0;
-
+        
         // http://sanity-free.org/143/csharp_dotnet_single_instance_application.html
         public const int HWND_BROADCAST = 0xffff;
         public static readonly int WM_SHOWME = RegisterWindowMessage("WM_SHOWME");
@@ -1473,19 +1485,20 @@ namespace Recom.Core.Utils
         public static extern bool PostMessage(IntPtr hwnd, int msg, IntPtr wparam, IntPtr lparam);
         [DllImport("user32")]
         public static extern int RegisterWindowMessage(string message);
-
+        
         [DllImport("User32")]
         public static extern int GetGuiResources(IntPtr hProcess, int uiFlags);
-
+        
         public const uint LOAD_LIBRARY_SEARCH_DEFAULT_DIRS = 0x00001000;
 
         [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         public static extern bool SetDefaultDllDirectories(uint flags);
-
+        
         [DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError = true)]
         public static extern int AddDllDirectory(string path);
-
+        
         [DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError = true)]
         public static extern int RemoveDllDirectory(int cookie);
     }
 }
+
