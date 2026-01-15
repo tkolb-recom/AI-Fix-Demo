@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DxTest", "DxTest.csproj", "{A2364A24-6F64-4086-BDB8-8CCB4BCE5752}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2364A24-6F64-4086-BDB8-8CCB4BCE5752}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2364A24-6F64-4086-BDB8-8CCB4BCE5752}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2364A24-6F64-4086-BDB8-8CCB4BCE5752}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2364A24-6F64-4086-BDB8-8CCB4BCE5752}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
