@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -1466,6 +1466,19 @@ namespace Recom.Core.Utils
         public const int WM_MOUSEWHEEL = 0x020A;
         public const int WM_NULL = 0x0;
 
+        // MapVirtualKeyEx map types
+        public const uint MAPVK_VK_TO_VSC = 0;
+        public const uint MAPVK_VSC_TO_VK = 1;
+        public const uint MAPVK_VK_TO_CHAR = 2;
+        public const uint MAPVK_VSC_TO_VK_EX = 3;
+        public const uint MAPVK_VK_TO_VSC_EX = 4;
+
+        [DllImport("user32.dll")]
+        public static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetKeyboardLayout(uint idThread);
+
         // http://sanity-free.org/143/csharp_dotnet_single_instance_application.html
         public const int HWND_BROADCAST = 0xffff;
         public static readonly int WM_SHOWME = RegisterWindowMessage("WM_SHOWME");
@@ -1489,3 +1502,4 @@ namespace Recom.Core.Utils
         public static extern int RemoveDllDirectory(int cookie);
     }
 }
+

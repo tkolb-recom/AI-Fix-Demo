@@ -1,3 +1,5 @@
+using Recom.Utils;
+
 namespace DxTest
 {
     partial class Form1

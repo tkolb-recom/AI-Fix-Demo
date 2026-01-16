@@ -75,21 +75,26 @@ public partial class Form1 : Form
             {
                 Debug.WriteLine($"Forward {e.KeyValue} -> {e.KeyCode}");
 
+                // Determine the correct character code for WM_CHAR using MapVirtualKeyEx and the current keyboard layout
+                IntPtr hkl = NativeMethods.GetKeyboardLayout(NativeMethods.GetCurrentThreadId());
+                uint mapped = NativeMethods.MapVirtualKeyEx((uint)e.KeyValue, NativeMethods.MAPVK_VK_TO_CHAR, hkl);
+                int charWParam = (int)mapped;
+
                 int result = NativeMethods.SendMessage(control.Handle, NativeMethods.WM_KEYDOWN, e.KeyValue, 0)
-                             + NativeMethods.SendMessage(control.Handle, NativeMethods.WM_CHAR, e.KeyValue, 0)
+                             + NativeMethods.SendMessage(control.Handle, NativeMethods.WM_CHAR, charWParam, 0)
                              + NativeMethods.SendMessage(control.Handle, NativeMethods.WM_KEYUP, e.KeyValue, 0);
 
-                    Debug.WriteLine($"Forward returned {result}");
+                Debug.WriteLine($"Forward returned {result}");
 
-                    e.Handled = result == 0;
-                }
+                e.Handled = result == 0;
+            }
         }
     }
 
     /// <summary>
     /// Allow to override some handling in descendant classes.
     /// </summary>
-    /// <param name="eventArgs">The globally caught key stroke information.</param>
+    /// <param name="e">The globally caught key stroke information.</param>
     /// <param name="forwardToControl">When set to true, the key stroke is forwarded to the inner control using SendMessage.</param>
     protected virtual void HandleKeypress(KeyEventArgs e, out bool forwardToControl)
     {
